@@ -662,6 +662,72 @@ def stop_capture():
 # MAIN
 # ============================================
 
-if __name__ == "__main__":
+def process_received_flow(
+    features: dict,
+    source_ip: str,
+    source_port: int,
+    destination_ip: str,
+    destination_port: int,
+    protocol: str,
+    packet_count: int,
+    user_id: int,
+    session_id: str,
+):
+    """Process a flow received from the authenticated local agent."""
 
+    if not isinstance(features, dict) or len(features) != 78:
+        raise ValueError("Exactly 78 extracted features are required.")
+
+    prediction, confidence = predict_attack_with_confidence(features)
+
+    alert = generate_alert(
+        attack_name=prediction,
+        source_ip=source_ip,
+        source_port=source_port,
+        destination_ip=destination_ip,
+        destination_port=destination_port,
+        protocol=protocol,
+        packet_count=packet_count,
+    )
+
+    display_alert(alert)
+
+    severity = get_severity(prediction)
+    recommendation = get_recommendation(prediction)
+    status = "Detected" if prediction != "BENIGN" else "Normal"
+
+    db = SessionLocal()
+
+    try:
+        log = create_attack_log(
+            db=db,
+            source_ip=source_ip,
+            destination_ip=destination_ip,
+            attack_type=prediction,
+            severity=severity,
+            status=status,
+            source_port=source_port,
+            destination_port=destination_port,
+            protocol=protocol,
+            packet_count=packet_count,
+            confidence=confidence,
+            recommendation=recommendation,
+            user_id=user_id,
+            session_id=session_id,
+        )
+
+        return {
+            "message": "Flow processed successfully",
+            "prediction": prediction,
+            "confidence": confidence,
+            "severity": severity,
+            "status": status,
+            "attack_log_id": log.id,
+        }
+
+    finally:
+        db.close()
+
+
+if __name__ == "__main__":
     start_capture()
