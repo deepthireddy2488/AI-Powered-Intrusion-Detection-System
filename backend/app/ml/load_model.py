@@ -1,18 +1,22 @@
+
 import joblib
-from pathlib import Path
+from huggingface_hub import hf_hub_download
 
-# Get the backend folder
-BASE_DIR = Path(__file__).resolve().parents[2]
+# Public Hugging Face model repository
+MODEL_REPO = "Deepthi2488/intrusion-detection-model"
 
-# Path to the ML models folder
-MODEL_DIR = BASE_DIR.parent / "ml" / "models"
-
-# Load trained model
-random_forest_model = joblib.load(
-    MODEL_DIR / "random_forest.pkl"
+# Download trained Random Forest model
+random_forest_path = hf_hub_download(
+    repo_id=MODEL_REPO,
+    filename="random_forest.pkl"
 )
 
-# Load label encoder
-label_encoder = joblib.load(
-    MODEL_DIR / "label_encoder.pkl"
+# Download label encoder
+label_encoder_path = hf_hub_download(
+    repo_id=MODEL_REPO,
+    filename="label_encoder.pkl"
 )
+
+# Load model files
+random_forest_model = joblib.load(random_forest_path)
+label_encoder = joblib.load(label_encoder_path)
