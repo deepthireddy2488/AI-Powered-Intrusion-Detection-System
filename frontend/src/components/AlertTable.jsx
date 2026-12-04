@@ -1,39 +1,35 @@
+
 import { useEffect, useState } from "react";
+import api from "../services/api";
 
 function AlertTable() {
-
     const [attackLogs, setAttackLogs] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        let isMounted = true;
 
-        fetch("http://127.0.0.1:8000/attack-logs/")
+        api.get("/attack-logs/")
             .then((response) => {
-
-                if (!response.ok) {
-                    throw new Error("Failed to fetch attack logs");
+                if (isMounted) {
+                    setAttackLogs(response.data);
                 }
-
-                return response.json();
-
-            })
-            .then((data) => {
-
-                setAttackLogs(data);
-                setLoading(false);
-
             })
             .catch((error) => {
-
                 console.error("Error fetching attack logs:", error);
-                setLoading(false);
-
+            })
+            .finally(() => {
+                if (isMounted) {
+                    setLoading(false);
+                }
             });
 
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     return (
-
         <div className="card shadow mt-4">
 
             <div className="card-header bg-dark text-white">
@@ -43,7 +39,6 @@ function AlertTable() {
             <div className="card-body">
 
                 {loading ? (
-
                     <div className="text-center text-muted p-4">
                         Loading attack logs...
                     </div>
@@ -61,7 +56,6 @@ function AlertTable() {
                         <table className="table table-hover">
 
                             <thead>
-
                                 <tr>
                                     <th>ID</th>
                                     <th>Attack Type</th>
@@ -71,7 +65,6 @@ function AlertTable() {
                                     <th>Status</th>
                                     <th>Time</th>
                                 </tr>
-
                             </thead>
 
                             <tbody>
@@ -97,7 +90,6 @@ function AlertTable() {
                                         </td>
 
                                         <td>
-
                                             <span
                                                 className={
                                                     item.severity === "High"
@@ -109,7 +101,6 @@ function AlertTable() {
                                             >
                                                 {item.severity}
                                             </span>
-
                                         </td>
 
                                         <td>
@@ -137,7 +128,6 @@ function AlertTable() {
             </div>
 
         </div>
-
     );
 }
 
